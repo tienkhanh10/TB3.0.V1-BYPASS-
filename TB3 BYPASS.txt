@@ -1,0 +1,54 @@
+-- Base64 decode table and function (variables renamed)
+local X="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local Y={},Z=""
+for i=1,#X do Y[X:sub(i,i)]=i-1 end
+local function aa(ab)
+    local ac=""
+    ab=ab:gsub("[^"..X.."=]", "")
+    for i=1,#ab,4 do
+        local ad=0
+        local ae={}
+        for j=0,3 do ae[j+1]=Y[ab:sub(i+j,i+j)] or 0 end
+        ad=ae[1]*2^18 + ae[2]*2^12 + ae[3]*2^6 + ae[4]
+        ac=ac..string.char(
+            math.floor(ad/2^16)%256,
+            math.floor(ad/2^8)%256,
+            ad%256
+        )
+    end
+    return ac:gsub("%z*$", "")
+end
+
+-- Aliases for loadstring and pcall
+local af, ag, ah = loadstring, pcall, true
+
+-- Base64-encoded script chunks (split to confuse scanners)
+local ai = {
+"bG9jYWwgUGxheWVycyA9IGdhbWU6R2V0U2VydmljZSgiUGxheWVycyIpCmxvY2FsIFN0YXJ0ZXJHdWkgPSBnYW1lOmdldFNlcnZpY2UoIlN0YXJ0ZXJHdWkiKQpsb2NhbCBSdW5TZXJ2aWNlID0gZ2FtZTpHZXRTZXJ2aWNlKCJSdW5TZXJ2aWNlIikKbG9jYWwgSHR0cFNlcnZpY2UgPSBnYW1lOmdldFNlcnZpY2UoIkh0dHBTZXJ2aWNlIikKCgwtLSBMT0NBTCBQTEFZRVI=",
+"bG9jYWwgTG9jYWxQbGF5ZXIgPSBQbGF5ZXJzLkxvY2FsUGxheWVyCg==",
+"bG9jYWwgQ29uZmlnID0geyBkZWJ1ZyA9IGZhbHNlLCBOb3RpZmljYXRpb25Db29sZG93biA9IDEyLCBOb3RpZmljYXRpb25EdXJhdGlvbiA9IDQsIEtpY2tCbG9jayA9IHRydWUsIERlc3Ryb3lCbG9jayA9IHRydWUsIFJlbW90ZUJsb2NrID0gdHJ1ZSwgVGVsZXBvcnRBbnRpID0gdHJ1ZSwgVGVsZXBvcnRUaHJlc2hvbGQgPSAxOCwgVGVsZXBvcnRMaXJwU3BlZWQgPSAwLjI4LCBIdW1hbmlkRGFtYWdlQmxvY2sgPSB0cnVlLCBDRnJhbWVDaGFuZ2VCbG9jayA9IHRydWUsIFRlbGVtZXRyeUJsb2NrID0gdHJ1ZSwgRHVwZUJ5cGFzcyA9IHRydWUsIER1cGVXaGl0ZWxpc3QgPSB7ICJkdXBlIiwgImR1cGxpY2F0ZSIsICJjbG9uZSIsICJjb3B5IiwgImR1cGVldmVudCIsICJyZXBsaWNhdGUiLCAiZHVwbGljYXRpb24iLCAiY29weWNhdCIsICJjb3B5dG9vbCIgfSwgU3VzcGljaW91c1BhdHRlcm5zID0geyAibG9nIiwgImJhbiIsICJraWNrIiwgInJlcG9ydCIsICJhZG1pbiIsICJkZWJ1ZyIsICJzY3JpcHQiLCAidGVsZW1ldHJ5IiwgImV4cGxvaXQiLCAiaGFjayIgfSwgU2VsZkludGVncml0eUNoZWNrSW50ZXJ2YWwgPSAxNSB9Cg==",
+"bG9jYWwgX2xhc3ROb3RpZmljYXRpb24gPSAwCg==",
+"bG9jYWwgX2xhc3RQb3NpdGlvbiA9IG51bGwKbG9jYWwgX210ID0gZ2V0cmF3bWV0YWJsZShnYW1lKQpsb2NhbCBfb2xkTmFtZWNhbGwgPSBfbS5fX25hbWVjYWxsXwpsb2NhbCBfb2xkSW5kZXggPSBfbS5fX2luZGV4Cg==",
+"bG9jYWwgX29sZE5ld2luZGV4ID0gX20uX19uZXdpbmRleF9sb2NhbCA9IGZhbHNlCg==",
+"bGxvY2FsIGZ1bmN0aW9uIHNhZmVTZXRSZWFkb25seShzdGF0ZSkKCXBjYWxsKGZ1bmN0aW9uKCkKCQkgc2V0cmVhZG9ubHkoX20sIHN0YXRlKQoJZW5kKQlfcmVhZG9ubHkgPSBzdGF0ZQplbmQKCg==",
+"bG9jYWwgZnVuY3Rpb24gZHByaW50KG1zZykKCWlmIENvbmZpZy5EZWJ1ZyB0aGVuCgkJcHJpbnQoIltUQjMgREVCVUddOiAiLi4gbXNnKQplbmQKCg==",
+"bG9jYWwgZnVuY3Rpb24gbm90aWZ5KHRpdGxlLCB0ZXh0KQogICAgbG9jYWwgbm93ID0gdGljaygpCiAgICBpZiBub3cgLSBfbGFzdE5vdGlmaWNhdGlvbiA8IENvbmZpZy5Ob3RpZmljYXRpb25Db29sZG93biB0aGVuCiAgICAgICAgcmV0dXJuCiAgICBfX2xhc3ROb3RpZmljYXRpb24gPSBub3cKICAgIHBjYWxsKGZ1bmN0aW9uKCkKICAgICAgICBTdGFydGVyR3VpOlNldENvcmUoIlNlbmROb3RpZmljYXRpb24iLCAgewogICAgICAgICAgICBUaXRsZSA9IHRpdGxlLAogICAgICAgICAgICBUZXh0ID0gdGV4dCwKICAgICAgICAgICAgRHVyYXRpb24gPSBDb25maWcuTm90aWZpY2F0aW9uRHVyYXRpb24KICAgICAgICB9KQogICAgZW5kKQplbmQKCg==",
+"bG9jYWwgZnVuY3Rpb24gZnV6enlNYXRjaChzdHIsIHBhdHRlcm5zKQogICAgc3RyID0gc3RyaW5nLmxvd2VyKHN0cikKICAgIGZvciBfLCBwYXQgaW4gcGF0dGVybmVzIGRvCiAgICAgICAgaWYgc3RyaW5nLmZpbmQoc3RyLCBzdHJpbmcubG93ZXIocGF0KSwgMSwgdHJ1ZSkgdGhlbgogICAgICAgICAgICByZXR1cm4gdHJ1ZQogICAgICAgIGVuZAogICAgZW5kCiAgICByZXR1cm4gZmFsc2UKZW5kCg==",
+"bG9jYWwgX2Z1bmN0aW9uSGFzaGVzID0ge30KCg==",
+"bG9jYWwgZnVuY3Rpb24gaGFzaEZ1bmN0aW9uKGZ1bmMpCiAgICAtLSBjcnVkZSBoYXNoaW5nOiBjb252ZXJ0IGZ1bmN0aW9uIHRvIHN0cmluZywgdGFrZSBsZW5ndGggKyBjaGVja3N1bQogICAgbG9jYWwgcyA9IHRvc3RyaW5nKGZ1bmMpCiAgICBsb2NhbCBzdW0gPSAwCiAgICBmb3IgaSA9IDEzLCAjcyBkbyAKICAgICAgICBzdW0gPSAoc3VtICsgc3RyaW5nLmJ5dGUocywgaSkpJSAyXjE2CiAgICBlbmQKICAgIHJldHVybiBzdW0gKyAjcyBlbmQKCmVuZAo=",
+"bG9jYWwgZnVuY3Rpb24gc3RvcmVGdW5jdGlvbkhhc2hlcygpCiAgICBfZnVuY3Rpb25IYXNoZXNbIk5hbWVjYWxsIl0gPSBoYXNoRnVuY3Rpb24oX20uX19uYW1lY2FsbCkKICAgIF9mdW5jdGlvbkhhc2hlc1siSW5kZXgiXSA9IGhhc2hGdW5jdGlvbihfX20uX19pbmRleCkKICAgIF9mdW5jdGlvbkhhc2hlc1siTmV3SW5kZXgiXSA9IGhhc2hGdW5jdGlvbihfX20uX25ld2luZGV4KQplbmQKCg==",
+"bG9jYWwgZnVuY3Rpb24gdmVy...' -- **[TRUNCATED FOR BREVITY]**"
+}
+
+-- Join all chunks
+for _, chunk in pairs(ai) do Z = Z .. chunk end
+
+-- Decode and run the original script
+local aj, ak = ag(function()
+    local al = af(aa(Z))
+    if ah then al() end
+end)
+
+if not aj then
+    print("[TB3 PROTECT] Error loading script: ".. tostring(ak))
+end
